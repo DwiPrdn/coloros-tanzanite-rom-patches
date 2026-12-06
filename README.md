@@ -8,7 +8,7 @@ Collection of binary, APK/DEX, JAR, RRO, and SELinux Enforcing patch builders cr
 
 | Script | Target Artifact | Problem Solved |
 |---|---|---|
-| [`scripts/patch_display_adaptor_aod.py`](scripts/patch_display_adaptor_aod.py) | `vendor/bin/hw/vendor.xia.display.adaptor-V6@3.0-service` | **Workshop / Panoramic AOD & Green-Tint Fix**: Patches ARM64 `IDisplayPanelFeature::getDisplayPanelFeatureValue(217 / 0xd9)` to return `[0x0E]` (`SmoothTransition` + `Panoramic` + `PanoramicAllDay`, `gotoDozeWithOff = true`). Pair with `ro.vendor.mtk_aod_support=0` to avoid green-screen hardware MTK AOD doze artifacts while keeping ColorOS smooth lockscreen transitions. |
+| [`scripts/patch_display_adaptor_aod.py`](scripts/patch_display_adaptor_aod.py) | `vendor/bin/hw/vendor.xia.display.adaptor-V6@3.0-service` | **Workshop / Panoramic AOD & Green-Tint Fix**: Patches ARM64 `IDisplayPanelFeature::getDisplayPanelFeatureValue(217 / 0xd9)` on [ryanistr/OPlus-Brightness-Adaptor](https://github.com/ryanistr/OPlus-Brightness-Adaptor/) to return `[0x0E]` (`SmoothTransition` + `Panoramic` + `PanoramicAllDay`, `gotoDozeWithOff = true`). Pair with `ro.vendor.mtk_aod_support=0` to avoid green-screen hardware MTK AOD doze artifacts while keeping ColorOS smooth lockscreen transitions. |
 | [`scripts/patch_display_overlay.py`](scripts/patch_display_overlay.py) | `my_product/overlay/android_framework_res_overlay.display.product.24813.apk` | **Display Cutout / Rounded Corner / StatusBar Height RRO**: Rewrites Donor punch-hole cutout (`38x141` -> `28x104`), corner radius (`143px` -> `108px`), portrait status bar height (`104px`), and landscape height (`32dp` / `96px @ 480dpi`), repacking 4-byte-aligned `resources.arsc` (`STORED`) with APK Signature Scheme v1 + v2 + v3 (RSA-2048 + SHA-256). |
 | [`scripts/patch_micam_preview_nr.py`](scripts/patch_micam_preview_nr.py) | `MiuiCamera.apk` (`classes2.dex`) | **MiuiCamera Preview Noise-Reduction Lag Fix**: Bytecode-patches `MiCamera2.resumePreview` (`Lca/m0;.G0`) to force `CaptureRequest.NOISE_REDUCTION_MODE = OFF (0)` on repeating preview requests when not recording video, eliminating MT6789 viewfinder stutter while keeping video NR and still-capture NR intact. |
 | [`scripts/build_miui_cameraopt.py`](scripts/build_miui_cameraopt.py) | `system_ext/framework/miui-cameraopt.jar` | **MiuiCamera Feature Bridge (`FeatureParser` / `DeviceFeatures`)**: Compiles a minimal standalone `miui-cameraopt.jar` directly from stock `redmi_stock/product/etc/device_features/tanzanite.xml` so ported MIUI/Leica Camera runs natively on ColorOS `system_ext` without HyperOS framework dependencies. |
@@ -66,6 +66,12 @@ Collection of binary, APK/DEX, JAR, RRO, and SELinux Enforcing patch builders cr
 | `patch_micam_preview_nr.py` | Script aborts on `CODE_OFF` / DEX check | Different `MiuiCamera.apk` version where `Lca/m0;.G0` moved | Locate `resumePreview` (`NOISE_REDUCTION_MODE`) in your target `classes*.dex` with `baksmali`/`dexdump` and update `CODE_OFF`. |
 | `build_miui_cameraopt.py` | `MiuiCamera` crashes on launch with `NoClassDefFoundError` | `miui-cameraopt.jar` missing from `BOOTCLASSPATH` or `/system_ext/framework/` permissions | Verify `ro.boot.product.hardware.sku` / `BOOTCLASSPATH` / `SYSTEMSERVERCLASSPATH` or Meta-inf / SELinux context (`u:object_r:system_file:s0`). |
 | `build_redmi_enforcing_selinux.py` | `secilc` error (`unknown type` / `duplicate declaration`) or bootloop | Mismatch between `plat_sepolicy` API level (`31.0` vs newer) or missing `file_contexts` | Run `secilc` with your exact `mapping/31.0*.cil` set, fix missing type declarations, and capture first boot `dmesg \| grep avc` via permissive test or UART/pstore. |
+
+---
+
+## Credits
+
+- **OPlus Display / Brightness Adaptor (`vendor.xia.display.adaptor-V6@3.0-service`)**: Original implementation by [@ryanistr](https://github.com/ryanistr) — [OPlus-Brightness-Adaptor](https://github.com/ryanistr/OPlus-Brightness-Adaptor/).
 
 ---
 

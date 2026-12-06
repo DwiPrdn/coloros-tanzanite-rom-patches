@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """
-Surgical ARM64 patch for vendor.xia.display.adaptor-V6@3.0-service:
+Surgical ARM64 patch for vendor.xia.display.adaptor-V6@3.0-service
+(upstream OPlus Brightness/Display Adaptor by ryanistr:
+ https://github.com/ryanistr/OPlus-Brightness-Adaptor/):
+
 Make IDisplayPanelFeature::getDisplayPanelFeatureValue(217 / 0xd9) return [0x0E]
 so ColorOS 17 SmoothTransitionController enables:
   - bit 1 (0x02): isSupportSmoothTransition (Workshop AOD / Lockscreen clock sync & smooth transition)
